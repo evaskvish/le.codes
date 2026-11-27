@@ -1,0 +1,10 @@
+{
+  "name": "smoke",
+  "steps": [
+    { "expect": { "screen": "home", "text": "Пёс-контроль" } },
+    { "tap": "start-check", "expect": { "screen": "listing", "text": "Добавление объявления" } },
+    { "tap": "listing-next", "expect": { "screen": "analysis", "text": "Анализ объявления" } },
+    { "tap": "analysis-next", "expect": { "screen": "inspection", "text": "Осмотр квартиры" } },
+    { "tap": "inspection-next", "expect": { "screen": "report", "text": "Итоговый отчёт" } }
+  ]
+}
