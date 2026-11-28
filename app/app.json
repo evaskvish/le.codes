@@ -1,0 +1,9 @@
+{
+  "name": "Пёс-контроль",
+  "plugins": {
+    "camera": "*",
+    "native-ui": "*",
+    "speech": "*",
+    "torch": "*"
+  }
+}
