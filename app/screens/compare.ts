@@ -46,7 +46,17 @@ function cell(label: string, value: string, best = false) {
 function dealColumn(d: DealDraft, bestStart: number) {
   const v = verdictOf(d)
   const p = problemsOf(d)
+  const isBest = startOf(d) === bestStart
   return UIColumn(
+    UIBox(UIText("Дешевле всех").style({ color: COLORS.white, fontSize: 11, fontWeight: 700 })).style({
+      backgroundColor: COLORS.primary,
+      borderRadius: 8,
+      paddingVertical: 3,
+      paddingHorizontal: 8,
+      alignSelf: "flex-start",
+      marginBottom: 8,
+      display: isBest ? "flex" : "none",
+    }),
     UIText(d.title).style({ color: COLORS.text, fontSize: 13, fontWeight: 700, lineClamp: 3 }),
     UIBox(badgePill(v.label, v.tone)).style({ marginTop: 8 }),
     cell("Аренда / мес", formatRub(d.monthlyRent)),
@@ -59,9 +69,8 @@ function dealColumn(d: DealDraft, bestStart: number) {
     flex: 1,
     flexBasis: 0,
     minWidth: 0,
-    backgroundColor: COLORS.surface,
-    borderWidth: startOf(d) === bestStart ? 2 : 1,
-    borderColor: startOf(d) === bestStart ? COLORS.primary : COLORS.border,
+    backgroundColor: isBest ? COLORS.accentSoft : COLORS.surface,
+    border: isBest ? `2px solid ${COLORS.primary}` : `1px solid ${COLORS.border}`,
     borderRadius: 14,
     padding: 10,
   })
@@ -84,7 +93,9 @@ export const compareScreen = UIScreen(
         const deals = compareIds.value
           .map((id) => savedDeals.value.find((d) => d.id === id))
           .filter((d): d is DealDraft => !!d)
-        const best = Math.min(...deals.map(startOf))
+        const starts = deals.map(startOf)
+        // если у всех старт одинаковый, выделять нечего
+        const best = Math.max(...starts) === Math.min(...starts) ? -1 : Math.min(...starts)
         return deals.map((d) => dealColumn(d, best))
       }).style({ gap: 8, marginTop: 14, alignItems: "flex-start" }),
     ).style({

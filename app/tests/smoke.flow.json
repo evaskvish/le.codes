@@ -4,7 +4,7 @@
     { "expect": { "screen": "home", "text": "Пёс-контроль" }, "screenshot": "01-home.png" },
     { "tap": "demo-demo-risk", "expect": { "screen": "analysis", "text": "75 000 ₽" }, "screenshot": "02-analysis.png" },
     { "tap": "analysis-next", "expect": { "screen": "inspection", "text": "Осмотр квартиры" } },
-    { "tap": "chk-doc-egrn-ok", "expect": { "text": "Готово: 1 / 5" }, "screenshot": "03-inspection.png" },
+    { "tap": "chk-doc-egrn-ok", "expect": { "text": "Готово: 1 / 6" }, "screenshot": "03-inspection.png" },
     { "tap": "inspection-next", "expect": { "screen": "report", "text": "Итоговый отчёт" }, "screenshot": "04-report.png" },
     { "tap": "report-home", "expect": { "screen": "home", "text": "Демо-кейсы для проверки" } },
     { "tap": "start-check", "expect": { "screen": "check-tab", "text": "Новая проверка" }, "screenshot": "05-check.png" },

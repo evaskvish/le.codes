@@ -328,16 +328,34 @@ export function buildListingBody(embeddedInTab: boolean) {
           const max = box.scrollMax
           pos.value = max > 0 ? Math.min(1, Math.max(0, p / max)) : 0
         })
-        const thumb = UIBox().style({
-          position: "absolute",
-          right: 3,
-          width: 5,
-          height: THUMB,
-          borderRadius: 3,
-          backgroundColor: COLORS.primary,
-          opacity: 0.7,
-          top: () => 3 + pos.value * (VH - THUMB - 6),
-        })
+        const thumb = UIButton(
+          UIBox().style({ width: 6, height: THUMB, borderRadius: 3, backgroundColor: COLORS.primary, opacity: 0.8 }),
+        )
+          .style({
+            position: "absolute",
+            right: 0,
+            width: 26,
+            height: THUMB,
+            alignItems: "center",
+            justifyContent: "center",
+            top: () => 3 + pos.value * (VH - THUMB - 6),
+          })
+          .named(embeddedInTab ? "tab-listing-thumb" : "listing-thumb")
+          .onTouchStart((ev) => {
+            const from = pos.peek()
+            const span = VH - THUMB - 6
+            const apply = (y: number) => {
+              const r = Math.min(1, Math.max(0, from + (y - ev.clientY) / span))
+              pos.value = r
+              box.scrollTo(r * box.scrollMax, false)
+            }
+            ev.track({
+              claim: true,
+              onMove: (p) => apply(p.clientY),
+              onEnd: (p) => apply(p.clientY),
+              onCancel: () => {},
+            })
+          })
         const track = UIBox().style({
           position: "absolute",
           right: 3,

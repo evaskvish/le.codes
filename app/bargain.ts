@@ -11,8 +11,9 @@ const range = (max: number) => {
 type Sev = "minor" | "notable" | "serious"
 export type DiscountRow = { label: string; value: string; total?: boolean }
 
-const DEFECT_IDS = ["water", "sockets", "windows"]
+const DEFECT_IDS = ["water", "sockets", "windows", "cleanliness"]
 const KEYWORDS: Record<string, RegExp> = {
+  cleanliness: /чист|клининг|гряз|убор|запах|плесен|грибок/i,
   water: /вод|шланг|кран|сантех|смесит|слив|протеч/i,
   sockets: /розет|техник|машин|холодил|плит|шланг|провод/i,
   windows: /окн|замок|замк|утепл|сквоз|шум/i,
@@ -82,8 +83,28 @@ function plan(): Plan {
   const costTexts = extraCosts.value.map((x) => x.title).join(" ")
   const problemDefects = list.filter((i) => DEFECT_IDS.includes(i.id) && i.status === "problem")
   for (const it of problemDefects) {
-    const sev = severityOf(it.id)
     if (KEYWORDS[it.id].test(costTexts)) continue
+    if (it.id === "cleanliness") {
+      const txt = `${(defectAnalysis.value[it.id] ?? []).join(" ")} ${inspectionNotes.value[it.id] ?? ""}`
+      if (/плесен|грибок|сырост|канализ|стойк|серьёзно|серьезно/i.test(txt)) {
+        const v = clamp(rent * 0.08, 3000, 5000)
+        monthly += v
+        monthlyRows.push({ label: `Плесень / запах: ${it.title}`, value: `${formatRub(r500(v))} / мес` })
+        lines.push("Обнаружена плесень или стойкий запах: прошу устранить причину за счёт собственника до заезда, иначе — снизить ставку.")
+      } else if (txt.trim()) {
+        const v = clamp(rent * 0.07, 3000, 5000)
+        cosmetic += v
+        oneRows.push({ label: "Генеральная уборка / химчистка", value: formatRub(r500(v)) })
+        lines.push("Требуется генеральная уборка или химчистка до комфортного состояния — прошу компенсировать это в первом месяце.")
+      } else {
+        const v = clamp(rent * 0.04, 1500, 3000)
+        cosmetic += v
+        oneRows.push({ label: "Клининг: квартира не подготовлена", value: formatRub(r500(v)) })
+        lines.push("Квартира не подготовлена к заезду — прошу разовую уступку на клининг в первый месяц.")
+      }
+      continue
+    }
+    const sev = severityOf(it.id)
     if (sev === "minor") {
       const v = clamp(rent * 0.03, 1000, 2000)
       cosmetic += v

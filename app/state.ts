@@ -161,6 +161,13 @@ export function defaultChecklist(): ChecklistItem[] {
       instruction: "Закройте окна, проверьте сквозняки, замки входной двери и подъезд.",
       status: "pending",
     },
+    {
+      id: "cleanliness",
+      category: "Общая чистота",
+      title: "Запах, грязь и плесень",
+      instruction: "Проверьте неприятный запах, грязь, плесень в углах и ванной, следы насекомых, состояние шкафов и вытяжки.",
+      status: "pending",
+    },
   ]
 }
 
@@ -246,6 +253,12 @@ function legacyAnalyze(text: string): RiskFinding[] {
 export const activeDeal = signal<DealDraft>({ ...DEMO_DEALS[2] }).stored("pes.activeDeal")
 export const savedDeals = signal<DealDraft[]>([...DEMO_DEALS]).stored("pes.savedDeals")
 export const checklist = signal<ChecklistItem[]>(defaultChecklist()).stored("pes.checklist")
+// сохранённый ранее чек-лист дополняем новыми пунктами
+{
+  const have = checklist.peek()
+  const missing = defaultChecklist().filter((d) => !have.some((h) => h.id === d.id))
+  if (missing.length > 0) checklist.value = [...have, ...missing]
+}
 
 /** Заметки осмотра по id пункта чеклиста (текст или надиктованное). */
 export const inspectionNotes = signal<Record<string, string>>({}).stored("pes.notes")

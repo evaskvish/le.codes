@@ -128,15 +128,17 @@ function riskScore(findings: RiskFinding[]): number {
 /** Шкала риска: зелёная, жёлтая и красная зоны с маркером. */
 function riskGaugeCanvas(score: number): Canvas {
   const c = new Canvas(CHART_W, 30, { pixelRatio: 2 })
-  const seg = CHART_W / 3
+  const PADX = 11
+  const inner = CHART_W - PADX * 2
+  const seg = inner / 3
   const zones = [COLORS.primary, COLORS.warning, COLORS.risk]
   zones.forEach((color, i) => {
     c.fillStyle = color
     c.beginPath()
-    c.roundRect(i * seg + (i > 0 ? 2 : 0), 10, seg - (i > 0 ? 2 : 0), 10, 5)
+    c.roundRect(PADX + i * seg + (i > 0 ? 2 : 0), 10, seg - (i > 0 ? 2 : 0), 10, 5)
     c.fill()
   })
-  const x = Math.max(8, Math.min(CHART_W - 8, (score / 100) * CHART_W))
+  const x = PADX + (score / 100) * inner
   c.fillStyle = COLORS.white
   c.strokeStyle = COLORS.text
   c.lineWidth = 3
